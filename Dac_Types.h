@@ -375,20 +375,20 @@ typedef void ( dac_ErrCallback_t )( dac_ErrorId_t errorId );
  */
 typedef struct
 {
-    dac_TransferMode_t  TransferMode;             /**< Data transfer mode (DIRECT / DMA)                       */
-    const dac_Data_t   *DataBuffer;               /**< Buffer of output values (DMA mode, must not be NULL)    */
-    dac_BufferSize_t    BufferSize;               /**< Buffer size in count of dac_Data_t items (> 0)          */
-    dac_BufferMode_t    BufferMode;               /**< One shot / circular buffer handling                     */
+    dac_TransferMode_t  TransferMode;             /**< Data transfer mode (DIRECT / DMA)                            */
+    const dac_Data_t   *DataBuffer;               /**< Buffer of output values (DMA mode, must not be DAC_NULL_PTR) */
+    dac_BufferSize_t    BufferSize;               /**< Buffer size in count of dac_Data_t items (> 0)               */
+    dac_BufferMode_t    BufferMode;               /**< One shot / circular buffer handling                          */
 
-    dac_DmaPeriphId_t   DmaPeriphId;              /**< DMA peripheral                                          */
-    dac_DmaChannelId_t  DmaChannelId;             /**< DMA channel                                             */
-    dac_DmaPriority_t   DmaPriority;              /**< DMA channel priority                                    */
+    dac_DmaPeriphId_t   DmaPeriphId;              /**< DMA peripheral                                               */
+    dac_DmaChannelId_t  DmaChannelId;             /**< DMA channel                                                  */
+    dac_DmaPriority_t   DmaPriority;              /**< DMA channel priority                                         */
 
-    dac_IrqPrio_t       IrqPriority;              /**< DAC interrupt priority (DMA underrun)                   */
+    dac_IrqPrio_t       IrqPriority;              /**< DAC interrupt priority (DMA underrun)                        */
 
-    dac_Callback_t     *HalfTransferCallback;     /**< Half of the buffer output. DAC_NULL_PTR if not used.    */
-    dac_Callback_t     *TransferCompleteCallback; /**< Whole buffer output. DAC_NULL_PTR if not used.          */
-    dac_ErrCallback_t  *ErrorCallback;            /**< Transfer error. DAC_NULL_PTR if not used.               */
+    dac_Callback_t     *HalfTransferCallback;     /**< Half of the buffer output. DAC_NULL_PTR if not used.         */
+    dac_Callback_t     *TransferCompleteCallback; /**< Whole buffer output. DAC_NULL_PTR if not used.               */
+    dac_ErrCallback_t  *ErrorCallback;            /**< Transfer error. DAC_NULL_PTR if not used.                    */
 }   dac_DataConfig_t;
 
 
