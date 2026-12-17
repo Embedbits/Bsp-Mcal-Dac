@@ -175,7 +175,9 @@ dac_RequestState_t Dac_Isr_Deinit( dac_PeriphId_t periphId )
         {
             dac_IsrLineOwned[ periphId ] = DAC_FUNCTION_INACTIVE;
 
-            if( DAC_FUNCTION_INACTIVE == Dac_Isr_Get_LineUsed( periphId ) )
+            const dac_FunctionState_t lineUsed = Dac_Isr_Get_LineUsed( periphId );
+
+            if( DAC_FUNCTION_INACTIVE == lineUsed )
             {
                 const nvic_RequestState_t nvicState = Nvic_Set_PeriphIrq_Inactive( dac_IsrIrqConfig[ periphId ].IrqId );
 

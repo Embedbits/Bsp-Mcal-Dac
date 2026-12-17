@@ -33,9 +33,9 @@
 typedef struct
 {
     dma_PeriphReqId_t  RequestId;    /**< DMAMUX request of the DAC channel         */
-    dma_IsrCallback    XferCpltIsr;  /**< Transfer complete handler of the channel  */
-    dma_IsrCallback    HalfXferIsr;  /**< Half transfer handler of the channel      */
-    dma_IsrCallback    ErrorIsr;     /**< Transfer error handler of the channel     */
+    dma_IsrCallback_t  XferCpltIsr;  /**< Transfer complete handler of the channel  */
+    dma_IsrCallback_t  HalfXferIsr;  /**< Half transfer handler of the channel      */
+    dma_IsrCallback_t  ErrorIsr;     /**< Transfer error handler of the channel     */
 }   dac_DmaReqConfig_t;
 
 
@@ -79,7 +79,7 @@ typedef struct
  * \param request [in]: DMAMUX request of the DAC channel, value from \ref dma_PeriphReqId_t
  */
 #define DAC_DMA_REQ_CONFIG( name, request )                                             \
-    { .RequestId   = request,                                                           \
+    { .RequestId   = (request),                                                         \
       .XferCpltIsr = Dac_Dma_##name##_XferCplt,                                         \
       .HalfXferIsr = Dac_Dma_##name##_HalfXfer,                                         \
       .ErrorIsr    = Dac_Dma_##name##_Error }
@@ -159,7 +159,7 @@ static dac_DmaChannelState_t dac_DmaChannelState[ DAC_PERIPH_CNT ][ DAC_CHANNEL_
  *
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param dataConfig [in]: Pointer to data transfer configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data transfer configuration. Must not be DAC_NULL_PTR.
  *
  * \return Returns \ref DAC_REQUEST_OK if the DMA peripheral, channel and priority are valid,
  *         the DAC channel has a DMA request, the DMA channel is not owned by another
@@ -248,16 +248,28 @@ dac_RequestState_t Dac_Dma_Init( dac_PeriphId_t periphId, dac_ChannelId_t channe
     {
         retState = Dac_Dma_Check_Config( periphId, channelId, &xferCtx->Config );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( DAC_REQUEST_OK == retState )
     {
         retState = Dac_Get_DataRegAddr( periphId, channelId, &regAddr );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     /* --- DAC DMA requests are disabled until the transfer is started --- */
     if( DAC_REQUEST_OK == retState )
     {
         retState = Dac_Dma_Set_Request( periphId, channelId, DAC_FUNCTION_INACTIVE );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     /* --- DMA channel --- */
@@ -364,11 +376,19 @@ dac_RequestState_t Dac_Dma_Init( dac_PeriphId_t periphId, dac_ChannelId_t channe
             retState = DAC_REQUEST_ERROR;
         }
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     /* --- DAC interrupt for DMA underrun --- */
     if( DAC_REQUEST_OK == retState )
     {
         retState = Dac_Isr_Init( periphId, xferCtx->Config.IrqPriority );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     /* --- DMA channel owned by the DAC channel until the deinitialization --- */
@@ -448,10 +468,18 @@ dac_RequestState_t Dac_Dma_Start( dac_PeriphId_t periphId, dac_ChannelId_t chann
     {
         retState = Dac_Isr_Set_UnderrunIrqActive( periphId, channelId );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( DAC_REQUEST_OK == retState )
     {
         retState = Dac_Dma_Set_Request( periphId, channelId, DAC_FUNCTION_ACTIVE );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return ( retState );
@@ -477,6 +505,10 @@ dac_RequestState_t Dac_Dma_Stop( dac_PeriphId_t periphId, dac_ChannelId_t channe
     if( DAC_REQUEST_OK == retState )
     {
         retState = Dac_Isr_Set_UnderrunIrqInactive( periphId, channelId );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( DAC_REQUEST_OK == retState )
@@ -530,6 +562,10 @@ static dac_RequestState_t Dac_Dma_Set_Transfer( dac_PeriphId_t periphId, dac_Cha
     {
         retState = Dac_Get_DataRegAddr( periphId, channelId, &regAddr );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( ( DAC_REQUEST_OK      == retState                   ) &&
         ( DAC_BUFFER_MODE_CNT  > xferCtx->Config.BufferMode )    )
@@ -545,20 +581,36 @@ static dac_RequestState_t Dac_Dma_Set_Transfer( dac_PeriphId_t periphId, dac_Cha
         {
             dmaState = Dma_Set_PeriphAddr( dmaPeriph, dmaChan, (dma_PeriphAddr_t)regAddr );
         }
+        else
+        {
+            /* Previous step failed */
+        }
 
         if( DMA_REQUEST_OK == dmaState )
         {
             dmaState = Dma_Set_MemoryAddr( dmaPeriph, dmaChan, (dma_MemoryAddr_t)(uintptr_t)xferCtx->Config.DataBuffer );
+        }
+        else
+        {
+            /* Previous step failed */
         }
 
         if( DMA_REQUEST_OK == dmaState )
         {
             dmaState = Dma_Set_DataCount( dmaPeriph, dmaChan, (dma_DataCount_t)xferCtx->Config.BufferSize );
         }
+        else
+        {
+            /* Previous step failed */
+        }
 
         if( DMA_REQUEST_OK == dmaState )
         {
             dmaState = Dma_Set_TransferActive( dmaPeriph, dmaChan );
+        }
+        else
+        {
+            /* Previous step failed */
         }
 
         if( DMA_REQUEST_OK == dmaState )
@@ -601,6 +653,10 @@ static dac_RequestState_t Dac_Dma_Set_Request( dac_PeriphId_t periphId, dac_Chan
     {
         retState = Dac_Get_LlChannel( channelId, &llChannel );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( DAC_REQUEST_OK == retState )
     {
@@ -632,6 +688,10 @@ static dac_RequestState_t Dac_Dma_Set_Request( dac_PeriphId_t periphId, dac_Chan
                 retState = DAC_REQUEST_ERROR;
             }
         }
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return ( retState );

@@ -191,7 +191,7 @@ void It_Dac_Init_DefaultConfig_ReadBack( void )
  * \brief   Dac_Init() on target rejects invalid configurations and second initialization.
  *
  * \details
- * 1. NULL configuration.
+ * 1. DAC_NULL_PTR configuration.
  * 2. Initial value above 12-bit range.
  * 3. DMA transfer without hardware trigger.
  * 4. Trigger not connected to DAC1 (TIM1 TRGO).
