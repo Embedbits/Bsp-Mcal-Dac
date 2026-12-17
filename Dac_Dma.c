@@ -28,10 +28,10 @@
 /** DAC channel DMA request connection to GPDMA */
 typedef struct
 {
-    gpdma_PeriphReqId_t   Request;     /**< GPDMA request identification                  */
-    gpdma_IsrCallback    *XferCpltIsr; /**< Transfer complete handler of the channel      */
-    gpdma_IsrCallback    *HalfXferIsr; /**< Half transfer handler of the channel          */
-    gpdma_IsrErrCallback *ErrorIsr;    /**< Transfer error handler of the channel         */
+    gpdma_PeriphReqId_t     Request;     /**< GPDMA request identification                  */
+    gpdma_IsrCallback_t    *XferCpltIsr; /**< Transfer complete handler of the channel      */
+    gpdma_IsrCallback_t    *HalfXferIsr; /**< Half transfer handler of the channel          */
+    gpdma_IsrErrCallback_t *ErrorIsr;    /**< Transfer error handler of the channel         */
 }   dac_DmaReqConfig_t;
 
 
@@ -70,10 +70,10 @@ static void               Dac_Dma_Ch2Error      ( gpdma_ErrorMaskId_t errorMask 
 #define DAC_DMA_BUFFER_SIZE_MAX      ( (uint32_t)UINT16_MAX / (uint32_t)sizeof( dac_Data_t ) )
 
 /** GPDMA errors reported to the user */
-#define DAC_DMA_ERROR_MASK           ( GPDMA_ERROR_TRANSFER      | \
-                                       GPDMA_ERROR_CONFIG_UPDATE | \
-                                       GPDMA_ERROR_CONFIG_ERROR  | \
-                                       GPDMA_ERROR_TRIG_OVERRUN    )
+#define DAC_DMA_ERROR_MASK           ( (gpdma_ErrorMaskId_t)( (uint32_t)GPDMA_ERROR_TRANSFER      | \
+                                                              (uint32_t)GPDMA_ERROR_CONFIG_UPDATE | \
+                                                              (uint32_t)GPDMA_ERROR_CONFIG_ERROR  | \
+                                                              (uint32_t)GPDMA_ERROR_TRIG_OVERRUN    ) )
 
 /** GPDMA error bit of DAC errors which are not reported by GPDMA (DMA underrun) */
 #define DAC_DMA_ERROR_NONE           ( 0u )
@@ -152,7 +152,7 @@ static dac_DmaChannelState_t dac_DmaChannelState[ DAC_PERIPH_CNT ][ DAC_CHANNEL_
  *
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param dataConfig [in]: Pointer to data transfer configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data transfer configuration. Must not be DAC_NULL_PTR.
  *
  * \return Returns \ref DAC_REQUEST_OK if DMA identifications are valid, the GPDMA channel is not
  *         owned by another DAC channel, DataBuffer is set and BufferSize is within
@@ -519,7 +519,7 @@ dac_RequestState_t Dac_Dma_Stop( dac_PeriphId_t periphId, dac_ChannelId_t channe
  *
  * \param periphId    [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId   [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param xferConfig [out]: Pointer to transfer configuration to be filled. Must not be NULL.
+ * \param xferConfig [out]: Pointer to transfer configuration to be filled. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
