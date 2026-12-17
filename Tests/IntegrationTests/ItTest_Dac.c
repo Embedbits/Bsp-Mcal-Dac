@@ -21,7 +21,9 @@
  *       inputs, the measurement is not influenced.
  *       NUCLEO-F446RE and NUCLEO-F413ZH (board fixtures of the IT agent): PA4 is not connected,
  *       PA5 is the SCK wire of the SPI loop (PA5 - PB13, PB13 is an input without SPI2 in these
- *       tests; on NUCLEO-F446RE also the LED LD2) - the measurement is not influenced.
+ *       tests) - the measurement is not influenced. On NUCLEO-F446RE PA5 also drives the LED LD2
+ *       (solder bridge SB21 closed): the LED current pulls the unbuffered output down, the
+ *       unbuffered check uses IT_DAC_UNBUFFERED_TOLERANCE_LSB.
  *
  * Used resources: DAC (both channels), ADC1 (channels 4, 5), TIM6, DMA1 streams 5 and 6.
  */
@@ -63,6 +65,10 @@ static void         ItDac_ErrorCallback    ( dac_ErrorId_t errorId );
 
 /** Maximal difference between DAC value and ADC result [LSB, 12-bit] */
 #define IT_DAC_TOLERANCE_LSB                ( 60u )
+
+/** Maximal difference for the unbuffered DAC_OUT2 (PA5) [LSB, 12-bit] - LED LD2 of NUCLEO-F446RE
+ *  loads the high impedance output (61 - 72 LSB measured with SB21 closed) */
+#define IT_DAC_UNBUFFERED_TOLERANCE_LSB     ( 100u )
 
 /** Output values used for the measurement (buffered output linear range) */
 #define IT_DAC_VALUE_LOW                    ( 600u )
@@ -175,7 +181,7 @@ void It_Dac_Init_DefaultConfig_ReadBack( void )
  * \brief   Dac_Init() on target rejects invalid configurations and second initialization.
  *
  * \details
- * 1. NULL configuration.
+ * 1. DAC_NULL_PTR configuration.
  * 2. Initial value above 12-bit range.
  * 3. DMA transfer without hardware trigger.
  * 4. Output connected to on-chip peripherals (not supported by STM32F4).
@@ -435,7 +441,7 @@ void It_Dac_Set_Data_BufferedOutput_AdcMeasuresOutput( void )
  *
  * \par Expected results
  * - Dac_Get_OutputMode() returns DAC_OUTPUT_PIN_UNBUFFERED.
- * - ADC result differs from the DAC value by less than IT_DAC_TOLERANCE_LSB.
+ * - ADC result differs from the DAC value by less than IT_DAC_UNBUFFERED_TOLERANCE_LSB.
  */
 void It_Dac_Set_Data_UnbufferedOutput_AdcMeasuresOutput( void )
 {
@@ -455,7 +461,7 @@ void It_Dac_Set_Data_UnbufferedOutput_AdcMeasuresOutput( void )
 
     const uint32_t adcResult = ItDac_Adc_Measure();
 
-    TEST_ASSERT_LESS_THAN( IT_DAC_TOLERANCE_LSB, ItDac_Get_Diff( IT_DAC_VALUE_MID, adcResult ) );
+    TEST_ASSERT_LESS_THAN( IT_DAC_UNBUFFERED_TOLERANCE_LSB, ItDac_Get_Diff( IT_DAC_VALUE_MID, adcResult ) );
 }
 
 

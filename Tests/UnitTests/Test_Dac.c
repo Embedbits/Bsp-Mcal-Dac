@@ -150,7 +150,7 @@ void setUp( void )
     utDac_RccInactiveDmaEn    = 0u;
     utDac_RccInactiveDmaStops = 0u;
     utDac_GpioInitCnt     = 0u;
-    utDac_Isr             = NULL;
+    utDac_Isr             = DAC_NULL_PTR;
     utDac_DmaInitCnt      = 0u;
     utDac_DmaStream       = DMA_STREAM_CNT;
     utDac_DmaMode         = DMA_TRANSFER_MODE_NORMAL;
@@ -200,7 +200,7 @@ void Ut_Dac_Get_ModuleVersion_ReturnsVersion( void )
 /* ============================ INITIALIZATION ============================== */
 
 /**
- * \brief   Dac_Init() rejects NULL configuration and invalid clock source.
+ * \brief   Dac_Init() rejects DAC_NULL_PTR configuration and invalid clock source.
  *
  * \par Expected results
  * - DAC_REQUEST_ERROR is returned.
@@ -210,7 +210,7 @@ void Ut_Dac_Init_InvalidArguments_ReturnsError( void )
 {
     dac_Config_t config;
 
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Init( NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Init( DAC_NULL_PTR ) );
 
     Ut_Dac_Get_Config( &config );
     config.ClockSource = DAC_CLK_SRC_CNT;
@@ -225,13 +225,13 @@ void Ut_Dac_Init_InvalidArguments_ReturnsError( void )
  * - APB1 clock, channel 1 used (buffered pin output, no trigger, 12-bit right, direct
  *   transfer), channel 2 not used.
  * - DMA fields contain the fixed request mapping: DMA1 stream 5 (channel 1) / stream 6 (channel 2).
- * - NULL pointer is rejected.
+ * - DAC_NULL_PTR pointer is rejected.
  */
 void Ut_Dac_Get_DefaultConfig_DefaultValues( void )
 {
     dac_Config_t config;
 
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_DefaultConfig( DAC_NULL_PTR ) );
     TEST_ASSERT_EQUAL( DAC_REQUEST_OK, Dac_Get_DefaultConfig( &config ) );
 
     const dac_ChannelConfig_t * const ch1Cfg = &config.PeriphConfig[ UT_DAC_PERIPH ].Channels[ DAC_CHANNEL_1 ];
@@ -508,7 +508,7 @@ void Ut_Dac_Deinit_DmaChannel_DmaAndInterruptReleased( void )
  * \brief   Clock source functions of STM32F4 DAC.
  *
  * \par Expected results
- * - Dac_Get_ClockSource() returns DAC_CLK_SRC_PCLK1, NULL pointer rejected.
+ * - Dac_Get_ClockSource() returns DAC_CLK_SRC_PCLK1, DAC_NULL_PTR pointer rejected.
  * - Dac_Set_ClockSource() is refused while a channel is enabled and for invalid source.
  * - Sample and hold clock functions always return DAC_REQUEST_ERROR (not supported).
  */
@@ -519,7 +519,7 @@ void Ut_Dac_ClockSource_ApbClockOnly( void )
 
     TEST_ASSERT_EQUAL( DAC_REQUEST_OK, Dac_Get_ClockSource( &clkSrc ) );
     TEST_ASSERT_EQUAL( DAC_CLK_SRC_PCLK1, clkSrc );
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_ClockSource( NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_ClockSource( DAC_NULL_PTR ) );
 
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_ClockSource( DAC_CLK_SRC_CNT ) );
     UT_DAC_REG->CR = DAC_CR_EN1;
@@ -555,7 +555,7 @@ void Ut_Dac_Calibration_NotSupported_ReturnsError( void )
  *
  * \par Expected results
  * - Inactive configuration: DAC_REQUEST_OK, no register written.
- * - Active state, invalid state, hold time above maximum, NULL pointer and invalid channel:
+ * - Active state, invalid state, hold time above maximum, DAC_NULL_PTR pointer and invalid channel:
  *   DAC_REQUEST_ERROR.
  * - Dac_Get_SampleHoldConfig() returns inactive state with zero timing.
  */
@@ -575,7 +575,7 @@ void Ut_Dac_SampleHold_InactiveOnly( void )
     shConfig.State    = DAC_FUNCTION_INACTIVE;
     shConfig.HoldTime = DAC_SH_HOLD_TIME_MAX + 1u;
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_SampleHoldConfig( UT_DAC_PERIPH, DAC_CHANNEL_1, &shConfig ) );
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_SampleHoldConfig( UT_DAC_PERIPH, DAC_CHANNEL_1, NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_SampleHoldConfig( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_NULL_PTR ) );
 
 #if defined(DAC_CHANNEL2_SUPPORT)
     TEST_ASSERT_EQUAL( DAC_REQUEST_OK, Dac_Get_SampleHoldConfig( UT_DAC_PERIPH, DAC_CHANNEL_2, &shConfig ) );
@@ -583,7 +583,7 @@ void Ut_Dac_SampleHold_InactiveOnly( void )
     TEST_ASSERT_EQUAL_UINT16( 0u, shConfig.SampleTime );
     TEST_ASSERT_EQUAL_UINT16( 0u, shConfig.HoldTime );
     TEST_ASSERT_EQUAL_UINT8( 0u, shConfig.RefreshTime );
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_SampleHoldConfig( UT_DAC_PERIPH, DAC_CHANNEL_2, NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_SampleHoldConfig( UT_DAC_PERIPH, DAC_CHANNEL_2, DAC_NULL_PTR ) );
 #endif /* DAC_CHANNEL2_SUPPORT */
 
     TEST_ASSERT_EQUAL_HEX32( 0u, UT_DAC_REG->CR );
@@ -596,7 +596,7 @@ void Ut_Dac_SampleHold_InactiveOnly( void )
  *
  * \par Expected results
  * - Unbuffered: BOFF1 set, buffered: BOFF1 cleared, Dac_Get_OutputMode() returns the mode.
- * - Modes with internal connection, invalid mode / channel and NULL pointer are rejected,
+ * - Modes with internal connection, invalid mode / channel and DAC_NULL_PTR pointer are rejected,
  *   BOFF1 is not modified.
  */
 void Ut_Dac_Set_OutputMode_PinModes_ReadBack( void )
@@ -617,7 +617,7 @@ void Ut_Dac_Set_OutputMode_PinModes_ReadBack( void )
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_OutputMode( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_OUTPUT_PIN_INTERNAL_BUFFERED ) );
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_OutputMode( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_OUTPUT_CNT ) );
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_OutputMode( UT_DAC_PERIPH, DAC_CHANNEL_CNT, DAC_OUTPUT_PIN_BUFFERED ) );
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_OutputMode( UT_DAC_PERIPH, DAC_CHANNEL_1, NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_OutputMode( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_NULL_PTR ) );
     TEST_ASSERT_EQUAL_HEX32( 0u, UT_DAC_REG->CR );
 }
 
@@ -680,7 +680,7 @@ void Ut_Dac_Set_TriggerSrc_AllTriggers_ReadBack( void )
     TEST_ASSERT_EQUAL_HEX32( 0u, UT_DAC_REG->CR & ( DAC_CR_TEN1 | DAC_CR_TSEL1 ) );
 
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_TriggerSrc( UT_DAC_PERIPH, DAC_CHANNEL_2, DAC_TRIGGER_CNT ) );
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_TriggerSrc( UT_DAC_PERIPH, DAC_CHANNEL_2, NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_TriggerSrc( UT_DAC_PERIPH, DAC_CHANNEL_2, DAC_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( "MCU without DAC channel 2" );
 #endif /* DAC_CHANNEL2_SUPPORT */
@@ -726,7 +726,7 @@ void Ut_Dac_Set_WaveModeAmplitude_ReadBack( void )
  *
  * \par Expected results
  * - EN1 set, Dac_Get_ChannelState() returns active, EN1 cleared, state inactive.
- * - Invalid channel and NULL pointer rejected.
+ * - Invalid channel and DAC_NULL_PTR pointer rejected.
  */
 void Ut_Dac_Set_ChannelActive_EnableBit_ReadBack( void )
 {
@@ -744,7 +744,7 @@ void Ut_Dac_Set_ChannelActive_EnableBit_ReadBack( void )
 
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_ChannelActive( UT_DAC_PERIPH, DAC_CHANNEL_CNT ) );
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_ChannelInactive( DAC_PERIPH_CNT, DAC_CHANNEL_1 ) );
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_ChannelState( UT_DAC_PERIPH, DAC_CHANNEL_1, NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_ChannelState( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_NULL_PTR ) );
 }
 
 /* =============================== DATA OUTPUT ============================== */
@@ -824,7 +824,7 @@ void Ut_Dac_Set_DualData_SameFormat_DualRegisterWritten( void )
  *
  * \par Expected results
  * - DOR1 value returned, 4095 at 3300 mV reference -> 3300 mV, 2048 -> 1650 mV.
- * - Reference 0 and NULL pointers rejected.
+ * - Reference 0 and DAC_NULL_PTR pointers rejected.
  */
 void Ut_Dac_Get_OutputData_OutputRegister_ValueAndVoltage( void )
 {
@@ -843,7 +843,7 @@ void Ut_Dac_Get_OutputData_OutputRegister_ValueAndVoltage( void )
     TEST_ASSERT_EQUAL_UINT16( 1650u, outVoltage );
 
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_OutputVoltage( UT_DAC_PERIPH, DAC_CHANNEL_2, 0u, &outVoltage ) );
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_OutputVoltage( UT_DAC_PERIPH, DAC_CHANNEL_2, 3300u, NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_OutputVoltage( UT_DAC_PERIPH, DAC_CHANNEL_2, 3300u, DAC_NULL_PTR ) );
 #endif /* DAC_CHANNEL2_SUPPORT */
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_OutputData( UT_DAC_PERIPH, DAC_CHANNEL_CNT, &outData ) );
 }
@@ -876,7 +876,7 @@ void Ut_Dac_Get_DataFromVoltage_DataFormats_Converted( void )
 
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_DataFromVoltage( UT_DAC_PERIPH, DAC_CHANNEL_1, 3300u, 3301u, &data ) );
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_DataFromVoltage( UT_DAC_PERIPH, DAC_CHANNEL_1, 0u, 0u, &data ) );
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_DataFromVoltage( UT_DAC_PERIPH, DAC_CHANNEL_1, 3300u, 0u, NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_DataFromVoltage( UT_DAC_PERIPH, DAC_CHANNEL_1, 3300u, 0u, DAC_NULL_PTR ) );
 
 #if defined(DAC_CHANNEL2_SUPPORT)
     TEST_ASSERT_EQUAL( DAC_REQUEST_OK, Dac_Set_Voltage( UT_DAC_PERIPH, DAC_CHANNEL_2, 3300u, 1000u ) );
@@ -942,7 +942,7 @@ void Ut_Dac_Get_Flag_UnderrunOnly( void )
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_Flag( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_FLAG_CALIBRATION, &flagState ) );
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_Flag( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_FLAG_SH_WRITE_BUSY, &flagState ) );
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_Flag( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_FLAG_CNT, &flagState ) );
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_Flag( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_FLAG_DMA_UNDERRUN, NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Get_Flag( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_FLAG_DMA_UNDERRUN, DAC_NULL_PTR ) );
 
     UT_DAC_REG->SR = 0u;
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Clear_Flag( UT_DAC_PERIPH, DAC_CHANNEL_2, DAC_FLAG_READY ) );
@@ -983,7 +983,7 @@ void Ut_Dac_Set_DataConfig_DmaWithoutHwTrigger_ReturnsError( void )
 /**
  * \brief   DMA transfer configuration is checked.
  *
- * \details TIM6 trigger with NULL buffer, size 0, buffer in CCM data RAM (MCUs with CCM data
+ * \details TIM6 trigger with DAC_NULL_PTR buffer, size 0, buffer in CCM data RAM (MCUs with CCM data
  *          RAM only), DMA stream and peripheral not matching the request mapping, invalid
  *          priority and buffer mode.
  *
@@ -1003,7 +1003,7 @@ void Ut_Dac_Set_DataConfig_InvalidDmaConfig_ReturnsError( void )
     TEST_ASSERT_EQUAL( DAC_REQUEST_OK, Dac_Set_TriggerSrc( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_TRIGGER_TIM6_TRGO ) );
 
     dataCfg            = channelCfg.DataConfig;
-    dataCfg.DataBuffer = NULL;
+    dataCfg.DataBuffer = DAC_NULL_PTR;
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_DataConfig( UT_DAC_PERIPH, DAC_CHANNEL_1, &dataCfg ) );
 
     dataCfg            = channelCfg.DataConfig;
@@ -1042,7 +1042,7 @@ void Ut_Dac_Set_DataConfig_InvalidDmaConfig_ReturnsError( void )
     dataCfg.BufferMode = DAC_BUFFER_MODE_CNT;
     TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_DataConfig( UT_DAC_PERIPH, DAC_CHANNEL_1, &dataCfg ) );
 
-    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_DataConfig( UT_DAC_PERIPH, DAC_CHANNEL_1, NULL ) );
+    TEST_ASSERT_EQUAL( DAC_REQUEST_ERROR, Dac_Set_DataConfig( UT_DAC_PERIPH, DAC_CHANNEL_1, DAC_NULL_PTR ) );
     TEST_ASSERT_EQUAL_UINT32( 0u, utDac_DmaInitCnt );
 }
 
