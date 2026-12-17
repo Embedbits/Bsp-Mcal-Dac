@@ -36,9 +36,9 @@ typedef struct
 {
     dac_Dma_t          Dma;          /**< DMA stream of the request (item of the DMA stream list) */
     dma_PeriphReqId_t  ChannelSel;   /**< Channel selection (CHSEL) of the request  */
-    dma_IsrCallback    XferCpltIsr;  /**< Transfer complete handler of the channel  */
-    dma_IsrCallback    HalfXferIsr;  /**< Half transfer handler of the channel      */
-    dma_IsrCallback    ErrorIsr;     /**< Transfer error handler of the channel     */
+    dma_IsrCallback_t  XferCpltIsr;  /**< Transfer complete handler of the channel  */
+    dma_IsrCallback_t  HalfXferIsr;  /**< Half transfer handler of the channel      */
+    dma_IsrCallback_t  ErrorIsr;     /**< Transfer error handler of the channel     */
 }   dac_DmaReqConfig_t;
 
 /* ======================== FORWARD DECLARATIONS ============================ */
@@ -100,7 +100,7 @@ static const dma_TransferMode_t dac_DmaModeLut[ DAC_BUFFER_MODE_CNT ] =
  *
  * \param periphId  [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param dma     [out]: Pointer to store the DMA stream. Must not be NULL.
+ * \param dma     [out]: Pointer to store the DMA stream. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -130,7 +130,7 @@ dac_RequestState_t Dac_Dma_Get_Stream( dac_PeriphId_t periphId, dac_ChannelId_t 
  *
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param dataConfig [in]: Pointer to data transfer configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data transfer configuration. Must not be DAC_NULL_PTR.
  *
  * \return Returns \ref DAC_REQUEST_OK if the DMA stream is the item of the list \ref dac_Dma_t of the
  *         channel (DMA request mapping), the priority is valid, DataBuffer is set (outside of CCM data
