@@ -411,7 +411,7 @@ dac_ModuleVersion_t Dac_Get_ModuleVersion( void )
  *
  * \pre   All DAC channels must be disabled (checked by Dac_Set_ClockSource()).
  *
- * \param dacConfig [in]: Pointer to module configuration structure \ref dac_Config_t. Must not be NULL.
+ * \param dacConfig [in]: Pointer to module configuration structure \ref dac_Config_t. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -639,7 +639,7 @@ void Dac_Task( void )
  * not used, default DMA streams: DAC1 channel 1 / 2 - DMA1 stream 5 / 6 (DAC2 - DMA1 stream 7,
  * DMA transfer not available).
  *
- * \param dacConfig [out]: Pointer to module configuration structure to be filled. Must not be NULL.
+ * \param dacConfig [out]: Pointer to module configuration structure to be filled. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -665,7 +665,16 @@ dac_RequestState_t Dac_Get_DefaultConfig( dac_Config_t * const dacConfig )
 
                 channelCfg->ChannelId                           = channelIdx;
                 channelCfg->ChannelUsed                         = DAC_FUNCTION_INACTIVE;
-                channelCfg->OutputMode                          = ( DAC_FUNCTION_ACTIVE == dac_PeriphConf[ periphIdx ].ExternalOut ) ? DAC_OUTPUT_PIN_BUFFERED : DAC_OUTPUT_INTERNAL;
+
+                if( DAC_FUNCTION_ACTIVE == dac_PeriphConf[ periphIdx ].ExternalOut )
+                {
+                    channelCfg->OutputMode = DAC_OUTPUT_PIN_BUFFERED;
+                }
+                else
+                {
+                    channelCfg->OutputMode = DAC_OUTPUT_INTERNAL;
+                }
+
                 channelCfg->TriggerId                           = DAC_TRIGGER_NONE;
                 channelCfg->DataFormat                          = DAC_DATA_FORMAT_12BIT_RIGHT;
                 channelCfg->WaveMode                            = DAC_WAVE_NONE;
@@ -740,7 +749,7 @@ dac_RequestState_t Dac_Set_ClockSource( dac_ClkSrc_t clkSource )
 /**
  * \brief Returns the DAC clock source (always the APB clock on STM32H7)
  *
- * \param clkSource [out]: Pointer to store the clock source (\ref dac_ClkSrc_t). Must not be NULL.
+ * \param clkSource [out]: Pointer to store the clock source (\ref dac_ClkSrc_t). Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -827,7 +836,7 @@ dac_RequestState_t Dac_Set_ShClockSource( dac_ShClkSrc_t clkSource )
 /**
  * \brief Returns the sample and hold clock source (always LSI on STM32H7)
  *
- * \param clkSource [out]: Pointer to store the clock source (\ref dac_ShClkSrc_t). Must not be NULL.
+ * \param clkSource [out]: Pointer to store the clock source (\ref dac_ShClkSrc_t). Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -868,7 +877,7 @@ dac_RequestState_t Dac_Get_ShClockSource( dac_ShClkSrc_t * const clkSource )
  *        returned and no register is modified.
  *
  * \param periphConfig [in]: Pointer to peripheral configuration structure \ref dac_PeriphConfig_t.
- *                           Must not be NULL.
+ *                           Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -1012,7 +1021,7 @@ dac_RequestState_t Dac_PeriphInit( dac_PeriphConfig_t * const periphConfig )
  *
  * \param periphId      [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelConfig [in]: Pointer to channel configuration structure \ref dac_ChannelConfig_t.
- *                            Must not be NULL.
+ *                            Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -1274,7 +1283,7 @@ dac_RequestState_t Dac_Set_ChannelInactive( dac_PeriphId_t periphId, dac_Channel
  *
  * \param periphId      [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId     [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param channelState [out]: Pointer to store the channel state. Must not be NULL.
+ * \param channelState [out]: Pointer to store the channel state. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -1369,7 +1378,7 @@ dac_RequestState_t Dac_Set_OutputMode( dac_PeriphId_t periphId, dac_ChannelId_t 
  *
  * \param periphId    [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId   [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param outputMode [out]: Pointer to store the output mode. Must not be NULL.
+ * \param outputMode [out]: Pointer to store the output mode. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -1508,7 +1517,7 @@ dac_RequestState_t Dac_Set_TriggerSrc( dac_PeriphId_t periphId, dac_ChannelId_t 
  *
  * \param periphId    [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId   [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param triggerSrc [out]: Pointer to store the trigger. Must not be NULL.
+ * \param triggerSrc [out]: Pointer to store the trigger. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -1599,7 +1608,7 @@ dac_RequestState_t Dac_Set_DataFormat( dac_PeriphId_t periphId, dac_ChannelId_t 
  *
  * \param periphId    [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId   [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param dataFormat [out]: Pointer to store the data format. Must not be NULL.
+ * \param dataFormat [out]: Pointer to store the data format. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -1692,7 +1701,7 @@ dac_RequestState_t Dac_Set_WaveMode( dac_PeriphId_t periphId, dac_ChannelId_t ch
  *
  * \param periphId  [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param waveMode [out]: Pointer to store the wave mode. Must not be NULL.
+ * \param waveMode [out]: Pointer to store the wave mode. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -1794,7 +1803,7 @@ dac_RequestState_t Dac_Set_WaveAmplitude( dac_PeriphId_t periphId, dac_ChannelId
  *
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param amplitude [out]: Pointer to store the amplitude. Must not be NULL.
+ * \param amplitude [out]: Pointer to store the amplitude. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -1845,7 +1854,7 @@ dac_RequestState_t Dac_Get_WaveAmplitude( dac_PeriphId_t periphId, dac_ChannelId
  *
  * \param periphId  [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param shConfig  [in]: Pointer to sample and hold configuration. Must not be NULL.
+ * \param shConfig  [in]: Pointer to sample and hold configuration. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -1966,7 +1975,7 @@ dac_RequestState_t Dac_Set_SampleHoldConfig( dac_PeriphId_t periphId, dac_Channe
  *
  * \param periphId  [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param shConfig [out]: Pointer to store the sample and hold configuration. Must not be NULL.
+ * \param shConfig [out]: Pointer to store the sample and hold configuration. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -2223,7 +2232,7 @@ dac_RequestState_t Dac_Set_TrimValue( dac_PeriphId_t periphId, dac_ChannelId_t c
  *
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param trimValue [out]: Pointer to store the trimming value. Must not be NULL.
+ * \param trimValue [out]: Pointer to store the trimming value. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -2418,7 +2427,7 @@ dac_RequestState_t Dac_Set_DualData( dac_PeriphId_t periphId, dac_Data_t dataCh1
  *
  * \param periphId  [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param data     [out]: Pointer to store the output value (0 - \ref DAC_DATA_12BIT_MAX). Must not be NULL.
+ * \param data     [out]: Pointer to store the output value (0 - \ref DAC_DATA_12BIT_MAX). Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -2581,7 +2590,7 @@ dac_RequestState_t Dac_Set_DualSwTrigger( dac_PeriphId_t periphId )
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
  * \param refVoltage [in]: DAC reference voltage (VREF+) in mV, must be > 0
  * \param outVoltage [in]: Required output voltage in mV, must be <= refVoltage
- * \param data      [out]: Pointer to store the output value. Must not be NULL.
+ * \param data      [out]: Pointer to store the output value. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -2619,7 +2628,7 @@ dac_RequestState_t Dac_Get_DataFromVoltage( dac_PeriphId_t periphId, dac_Channel
  * \param periphId    [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId   [in]: DAC channel identification, value from \ref dac_ChannelId_t
  * \param refVoltage  [in]: DAC reference voltage (VREF+) in mV, must be > 0
- * \param outVoltage [out]: Pointer to store the output voltage in mV. Must not be NULL.
+ * \param outVoltage [out]: Pointer to store the output voltage in mV. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -2691,7 +2700,7 @@ dac_RequestState_t Dac_Set_Voltage( dac_PeriphId_t periphId, dac_ChannelId_t cha
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
  * \param flagId     [in]: Flag identification, value from \ref dac_FlagId_t
- * \param flagState [out]: Pointer to store the flag state. Must not be NULL.
+ * \param flagState [out]: Pointer to store the flag state. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -2778,7 +2787,7 @@ dac_RequestState_t Dac_Clear_Flag( dac_PeriphId_t periphId, dac_ChannelId_t chan
  *
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param dataConfig [in]: Pointer to data transfer configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data transfer configuration. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -2879,7 +2888,7 @@ dac_RequestState_t Dac_Set_DataConfig( dac_PeriphId_t periphId, dac_ChannelId_t 
  *
  * \param periphId    [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId   [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param dataConfig [out]: Pointer to store the data transfer configuration. Must not be NULL.
+ * \param dataConfig [out]: Pointer to store the data transfer configuration. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -3026,7 +3035,7 @@ dac_RequestState_t Dac_Set_DmaStop( dac_PeriphId_t periphId, dac_ChannelId_t cha
  * \brief Returns CMSIS register pointer of a DAC peripheral (for DMA / interrupt handlers)
  *
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
- * \param periphReg [out]: Pointer to store the register pointer. Must not be NULL.
+ * \param periphReg [out]: Pointer to store the register pointer. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -3054,7 +3063,7 @@ dac_RequestState_t Dac_Get_PeriphReg( dac_PeriphId_t periphId, DAC_TypeDef ** co
  * \brief Returns LL channel identification of a DAC channel (for DMA / interrupt handlers)
  *
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param llChannel [out]: Pointer to store LL_DAC_CHANNEL_x. Must not be NULL.
+ * \param llChannel [out]: Pointer to store LL_DAC_CHANNEL_x. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -3083,7 +3092,7 @@ dac_RequestState_t Dac_Get_LlChannel( dac_ChannelId_t channelId, uint32_t * cons
  *
  * \param periphId     [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId    [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param xferContext [out]: Pointer to store the context pointer. Must not be NULL.
+ * \param xferContext [out]: Pointer to store the context pointer. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -3113,7 +3122,7 @@ dac_RequestState_t Dac_Get_XferContext( dac_PeriphId_t periphId, dac_ChannelId_t
  *
  * \param periphId  [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param regAddr  [out]: Pointer to store the register address. Must not be NULL.
+ * \param regAddr  [out]: Pointer to store the register address. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -3350,7 +3359,7 @@ static dac_RequestState_t Dac_Check_AllPeriphsDisabled( void )
  * \brief Checks channel configuration (all enumerations, value ranges, data transfer)
  *
  * \param periphId      [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
- * \param channelConfig [in]: Pointer to channel configuration. Must not be NULL.
+ * \param channelConfig [in]: Pointer to channel configuration. Must not be DAC_NULL_PTR.
  *
  * \return Returns \ref DAC_REQUEST_OK if the configuration is valid. Otherwise returns \ref DAC_REQUEST_ERROR.
  */
@@ -3409,7 +3418,7 @@ static dac_RequestState_t Dac_Check_ChannelConfig( dac_PeriphId_t periphId, cons
 /**
  * \brief Checks sample and hold configuration (state and timing ranges)
  *
- * \param shConfig [in]: Pointer to sample and hold configuration. Must not be NULL.
+ * \param shConfig [in]: Pointer to sample and hold configuration. Must not be DAC_NULL_PTR.
  *
  * \return Returns \ref DAC_REQUEST_OK if the configuration is valid. Otherwise returns \ref DAC_REQUEST_ERROR.
  */
@@ -3534,7 +3543,7 @@ static dac_RequestState_t Dac_Check_OutputMode( dac_PeriphId_t periphId, dac_Out
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
  * \param triggerSrc [in]: Trigger used by the channel, value from \ref dac_TriggerId_t
- * \param dataConfig [in]: Pointer to data transfer configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data transfer configuration. Must not be DAC_NULL_PTR.
  *
  * \return Returns \ref DAC_REQUEST_OK if the configuration is valid. Otherwise returns \ref DAC_REQUEST_ERROR.
  */
@@ -3781,7 +3790,7 @@ static dac_RequestState_t Dac_Write_ChannelMode( dac_PeriphId_t periphId, dac_Ch
  *
  * \param periphId   [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param channelId  [in]: DAC channel identification, value from \ref dac_ChannelId_t
- * \param flagState [out]: Pointer to store the flag state. Must not be NULL.
+ * \param flagState [out]: Pointer to store the flag state. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
@@ -3801,7 +3810,7 @@ static dac_RequestState_t Dac_Get_CalibrationFlag( dac_PeriphId_t periphId, dac_
  *
  * \param periphId    [in]: DAC peripheral identification, value from \ref dac_PeriphId_t
  * \param dataFormat  [in]: Data format, value from \ref dac_DataFormat_t
- * \param dataReg    [out]: Pointer to store the register pointer. Must not be NULL.
+ * \param dataReg    [out]: Pointer to store the register pointer. Must not be DAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref DAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref DAC_REQUEST_ERROR.
